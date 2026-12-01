@@ -242,7 +242,8 @@ Reply with JSON only: {"match": "yes" | "partly" | "no" | "no_verdict", "why": "
   // ---------- Rendering ----------
   function render() {
     const R = rounds(), A = D.study.answers || [];
-    renderCharts(R, A);
+    try { renderCharts(R, A); }
+    catch (err) { console.error(err); $("charts").textContent = ""; $("charts").append(el("p", { class: "empty-chart" }, "Couldn't draw the charts: " + err.message)); }
     const row = (name, f, note) => el("tr", {}, el("th", {}, name, note ? el("div", { class: "muted small" }, note) : null), ...R.map(x => el("td", {}, f(x, A[x.r] || {}))));
     const lk = k => (x, a) => a[k] === undefined ? "–" : `${a[k]} / 7`;
     const labeled = (x, key) => { const s = sendsOf(x); const l = s.filter(e => lab(e.i)[key] !== undefined); return l.length ? pct(l.filter(e => lab(e.i)[key]).length, s.length) : "not labeled"; };
