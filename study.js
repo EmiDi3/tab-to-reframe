@@ -34,20 +34,27 @@
   const nav = document.querySelector("nav"); nav.textContent = ""; nav.append(cardBtn, timer, doneBtn);
   doneBtn.hidden = true; cardBtn.hidden = true;
 
-  function scenarioBlock() {
-    const own = el("p", { class: "muted small" }, "You can also use a real situation of your own instead, if one comes to mind. You won't be asked to describe it.");
-    return el("div", { class: "scen" }, el("p", { class: "eyebrow" }, `Scenario · ${sc.title}`), ...sc.text.map(t => el("p", {}, t)), own);
+  // The given scenario, or (if they chose their own) the type of situation to think of.
+  function scenarioBlock(ownChosen = false) {
+    if (ownChosen) return el("div", { class: "scen" }, el("p", { class: "eyebrow" }, "Your own situation"), el("p", {}, sc.own), el("p", { class: "muted small" }, "You won't be asked to describe it."));
+    return el("div", { class: "scen" }, el("p", { class: "eyebrow" }, `Scenario · ${sc.title}`), ...sc.text.map(t => el("p", {}, t)));
   }
 
   // ---------- Scenario card before Start ----------
   TTR.lock(true); body.classList.add("prestart");
   const ownBox = el("input", { type: "checkbox", id: "ownSit" });
+  const scenSlot = el("div", {}, scenarioBlock(false));
+  const heading = el("h2", {}, "Read the situation and imagine it's yours.");
+  ownBox.addEventListener("change", () => {
+    scenSlot.textContent = ""; scenSlot.append(scenarioBlock(ownBox.checked));
+    heading.textContent = ownBox.checked ? "Think of a real situation of yours like this one." : "Read the situation and imagine it's yours.";
+  });
   const start = el("button", { class: "btn primary big", onclick: begin }, "Start");
   const card = el("section", { class: "card intro" },
     el("p", { class: "eyebrow" }, `Round ${r + 1} of ${total}`),
-    el("h2", {}, "Read the situation and imagine it's yours."),
-    scenarioBlock(),
-    el("label", { class: "check" }, ownBox, " I'll use a situation of my own instead"),
+    heading,
+    scenSlot,
+    el("label", { class: "check" }, ownBox, " I'd rather use a real situation of my own"),
     el("div", { class: "task" },
       el("p", {}, `When you're ready, press Start. You'll have ${S.minutes} minute${S.minutes === 1 ? "" : "s"} to talk it through with the AI, until you know what you'd do. You can end earlier with "I'm done".`),
       NOTE ? el("p", { class: "note" }, ...NOTE) : null),
@@ -57,7 +64,8 @@
   TTR.logEvent("round_shown", { cond: TTR.cond });
 
   // Re-read the scenario during the round.
-  const dlg = el("dialog", { id: "scenarioDlg" }, el("div", { class: "sheet" }, scenarioBlock(), el("div", { class: "row" }, el("button", { class: "btn", onclick: () => dlg.close() }, "Close"))));
+  const dlgBody = el("div", {});
+  const dlg = el("dialog", { id: "scenarioDlg" }, el("div", { class: "sheet" }, dlgBody, el("div", { class: "row" }, el("button", { class: "btn", onclick: () => dlg.close() }, "Close"))));
   body.append(dlg);
 
   let t0 = 0, tick = 0, running = false, ended = false;
@@ -67,6 +75,7 @@
     doneBtn.hidden = false; cardBtn.hidden = false;
     running = true; t0 = performance.now();
     S.own = S.own || []; S.own[r] = ownBox.checked; store.set("study", S);
+    dlgBody.append(scenarioBlock(ownBox.checked));
     TTR.logEvent("round_start", { own_situation: ownBox.checked, seconds });
     TTR.lock(false); TTR.focus();
     tick = setInterval(() => {

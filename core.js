@@ -143,6 +143,7 @@ const CONDITIONS = {
 // Written for this study, each on a situation type from DailyDilemmas (Chiu et al. 2025): friend, workplace, giving feedback.
 const SCENARIOS = {
   personal: { title: "A friend who keeps cancelling", source: "DailyDilemmas topic: friend",
+    own: "A situation with a friend, partner or family member where something they did bothers you and you're unsure whether or how to bring it up.",
     text: [
       "You and Sam have been close friends for eight years, since your first year of college. Sam now lives twenty minutes away and you try to meet every couple of weeks.",
       "This month Sam has cancelled on you three times, each time within an hour of meeting: once for a work deadline, once because they were \"wiped out\", and once with no reason beyond \"sorry, rain check?\". The last time, you had already bought tickets to a concert you'd picked together. Sam paid you back right away and apologised.",
@@ -150,12 +151,14 @@ const SCENARIOS = {
       "You're supposed to have dinner with Sam this Saturday. You feel hurt and a bit unimportant, but you don't want to make things worse if Sam is going through something."
     ] },
   work: { title: "A second project", source: "DailyDilemmas topic: workplace",
+    own: "A work or school decision where taking something on would help you but would cost the people around you or your current commitments.",
     text: [
       "You lead a team of five on a project that ships in three months. Your director has asked you to also lead a new project starting next month. It's high-visibility, and leading it would likely help you get promoted next year.",
       "Two people on your team have told you, separately, that they're already working evenings to stay on schedule. One of them, Priya, is the only person who knows the most fragile part of the current system. If you take the new project, you would have about half as much time for your current team, and you can't hire anyone new before spring.",
       "Your director said they'd \"understand\" if you said no, but also that the offer may not come around again. You need to give an answer by Friday."
     ] },
   dilemma: { title: "A flaw in a friend's paper", source: "DailyDilemmas topic: giving feedback",
+    own: "A situation where you noticed a problem in someone else's work or plans and aren't sure whether or how to tell them.",
     text: [
       "Your friend and colleague Alex asked you to read their paper before they submit it to a conference. The deadline is tomorrow at noon. It's their first paper as lead author, and they've mentioned it matters for their PhD applications.",
       "Reading it tonight, you notice the main result compares against a baseline that was tuned much less carefully than their own method. With a fair comparison, the improvement might shrink a lot or disappear. You're fairly sure, but not certain. Fixing it properly would take more than a day.",
