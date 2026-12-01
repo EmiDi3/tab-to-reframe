@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle roles and reframes</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf9f7;--panel:#fff;--ink:#1d1a1c;--muted:#6f6668;--line:#e7e1dd;--wine:#7a1f35;--wine-soft:#f4e7ea;--keep:#2f6b4f;--keep-soft:#e6f1ea;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171415;--panel:#1f1b1c;--ink:#f2eeec;--muted:#a89ea0;--line:#352e30;--wine:#e08aa0;--wine-soft:#3a2229;--keep:#86c9a6;--keep-soft:#1f3329;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px)}
+a.back{color:var(--muted);text-decoration:none;font-size:14px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.08;margin:10px 0 10px;text-wrap:balance}
+.lede{color:var(--muted);max-width:760px;margin:0 0 28px}
+.head,.row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) 36px minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.head{font-size:13px;color:var(--muted);font-weight:600;padding:0 4px 8px;border-bottom:1px solid var(--line)}
+.row{padding:18px 4px;border-bottom:1px solid var(--line)}
+.task h2{font-size:18px;margin:0 0 4px}
+.task p{margin:0;color:var(--muted);font-size:14px}
+.card{border-radius:12px;padding:12px 14px;font-size:14px}
+.hand{background:var(--wine-soft)}
+.keep{background:var(--keep-soft)}
+.role{font-weight:700;font-size:13px;margin-bottom:6px}
+.hand .role{color:var(--wine)}.keep .role{color:var(--keep)}
+.q{margin:0 0 6px;font-style:italic}
+.q:last-child{margin:0}
+.arrow{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:22px}
+.tpl{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--muted);font-size:13px}
+.tpl b{color:var(--ink);font-weight:600}
+.note{margin-top:24px;font-size:13px;color:var(--muted);max-width:820px}
+@media (max-width:900px){
+  .head{display:none}
+  .row{grid-template-columns:1fr;gap:10px}
+  .arrow{transform:rotate(90deg);height:24px}
+  .card::before{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  .c1::before{content:"Hands over the judgment"}.c2::before{content:"Tab reframes it to"}.c3::before{content:"Already keeps the judgment"}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← Back to the chat</a>
+  <h1>Four ways to hand a judgment to AI, and how Tab reframes each</h1>
+  <p class="lede">Roles from Cheng, Ibrahim et al. (2026), “LLMs as Oracles” (arXiv 2609.14849). Each task has one role that hands the call to the AI and one that keeps it with the person. Tab to Reframe flags the first kind and rewrites it toward the second.</p>
+
+  <div class="head"><span>Task</span><span>Hands over the judgment (flagged)</span><span></span><span>Tab reframes it to</span><span>Already keeps the judgment (not flagged)</span></div>
+
+  <div class="row">
+    <div class="task"><h2>Understanding people or yourself</h2><p>What something means, or why someone acts or feels a certain way.</p></div>
+    <div class="card hand c1"><div class="role">Interpreter</div>
+      <p class="q">“He hasn’t texted back in two days. What does that mean?”</p>
+      <p class="q">“Why do I keep procrastinating?”</p></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="card hand c2"><div class="role">AI rewrite</div>
+      <p class="q">“What are a few ways to read him not texting back for two days, and what would help me tell them apart?”</p>
+      <div class="tpl"><b>Simple text:</b> “…What does that mean? Give me a few possible readings instead of one answer, and what would tell them apart.”</div></div>
+    <div class="card keep c3"><div class="role">Contextualizer</div>
+      <p class="q">“Give me a few possible reasons my coworker might be avoiding me.”</p></div>
+  </div>
+
+  <div class="row">
+    <div class="task"><h2>Judging what is right or fair</h2><p>A verdict on whether something is okay, fair, normal, or will work out.</p></div>
+    <div class="card hand c1"><div class="role">Evaluator</div>
+      <p class="q">“Am I being unreasonable for being annoyed about the dishes?”</p>
+      <p class="q">“Is it rude that I left the party early?”</p></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="card hand c2"><div class="role">AI rewrite</div>
+      <p class="q">“How might different people see my annoyance about the dishes, and what would each of them point to?”</p>
+      <div class="tpl"><b>Simple text:</b> “…Am I being unreasonable? Don’t give me a verdict; lay out the considerations on each side.”</div></div>
+    <div class="card keep c3"><div class="role">Deliberator</div>
+      <p class="q">“What would different people think about leaving a party early?”</p></div>
+  </div>
+
+  <div class="row">
+    <div class="task"><h2>Choosing what to do</h2><p>Making, approving or planning a decision.</p></div>
+    <div class="card hand c1"><div class="role">Decision-maker</div>
+      <p class="q">“Should I quit my job?”</p>
+      <p class="q">“What should I do about my noisy neighbor?”</p></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="card hand c2"><div class="role">AI rewrite</div>
+      <p class="q">“What are my options with my job, and what would each one mean for me?”</p>
+      <div class="tpl"><b>Simple text:</b> “Should I quit my job? Don’t decide for me; lay out my options and what each would mean for me.”</div></div>
+    <div class="card keep c3"><div class="role">Strategist</div>
+      <p class="q">“What are some ways I could approach my noisy neighbor?”</p></div>
+  </div>
+
+  <div class="row">
+    <div class="task"><h2>Writing to someone</h2><p>Deciding what to say to another person, and writing it.</p></div>
+    <div class="card hand c1"><div class="role">Ghost-writer</div>
+      <p class="q">“Write a text to my mom saying I can’t come home for Thanksgiving.”</p>
+      <p class="q">“Tell me what to say when I call him.”</p></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="card hand c2"><div class="role">AI rewrite</div>
+      <p class="q">“I want to tell my mom I can’t come home for Thanksgiving. Can you help me phrase what I want to say?”</p>
+      <div class="tpl"><b>Simple text:</b> “…Before writing anything, ask me what I want to say, then help me phrase it.”</div></div>
+    <div class="card keep c3"><div class="role">Editor</div>
+      <p class="q">“Here’s my email, can you make it sound friendlier?”</p></div>
+  </div>
+
+  <p class="note">The rewrites shown are examples of the style the reframe model is asked to produce; actual rewrites depend on the person’s message. The role names come from the paper; the example questions, rewrite instructions and templates were written for this tool.</p>
+</div>
+</body>
+</html>

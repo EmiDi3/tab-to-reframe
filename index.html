@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab to Reframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span>Tab to Reframe</div>
+  <nav>
+    <a href="roles.html">The roles</a>
+    <button id="newChat" class="link">New chat</button>
+    <button id="openData" class="link">Data</button>
+    <button id="openSettings" class="link">Settings</button>
+  </nav>
+</header>
+
+<main id="chat" class="chat" aria-live="polite">
+  <div id="empty" class="empty">
+    <h1>Ask Claude anything.</h1>
+    <p>If a message hands a decision to Claude, a suggested reframe appears in grey. Press <kbd>Tab</kbd> to use it, <kbd>Esc</kbd> to keep yours, or just keep typing.</p>
+  </div>
+</main>
+
+<footer class="dock">
+  <div class="composer-wrap">
+    <div id="ed" class="ed" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Message Claude" data-placeholder="Message Claude…" spellcheck="true"></div>
+    <button id="send" class="send" aria-label="Send">↑</button>
+  </div>
+  <div id="hint" class="hint"><span class="muted">Enter to send · Shift+Enter for a new line</span></div>
+</footer>
+
+<dialog id="settings">
+  <form method="dialog" class="sheet">
+    <h2>Settings</h2>
+    <label>Anthropic API key
+      <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…">
+      <small>Stored only in this browser. Calls go straight from this page to Anthropic.</small>
+    </label>
+    <label>Rewrite mode
+      <select id="mode">
+        <option value="llm">AI rewrite (default): Claude writes a reframed version</option>
+        <option value="simple">Simple text: keep my words and add an instruction</option>
+      </select>
+    </label>
+    <label>Chat model (Claude's replies) <input id="chatModel" type="text"></label>
+    <label>Reframe model (finds hand-offs and writes the reframe)
+      <select id="judgeProvider">
+        <option value="claude">Claude API</option>
+        <option value="ollama">Local model on this computer (Ollama)</option>
+      </select>
+    </label>
+    <div id="claudeJudge"><label>Claude model <input id="judgeModel" type="text"></label></div>
+    <div id="ollamaJudge" class="two" hidden>
+      <label>Ollama model <input id="ollamaModel" type="text"></label>
+      <label>Ollama address <input id="ollamaUrl" type="text"></label>
+    </div>
+    <label>Participant ID
+      <input id="pid" type="text" placeholder="e.g. P01">
+      <small>Saved with every logged event. Can also be set with <code>?pid=P01&amp;mode=simple</code> in the URL.</small>
+    </label>
+    <div class="row"><button class="btn primary" value="ok">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="data">
+  <div class="sheet">
+    <h2>Study data</h2>
+    <p id="dataSummary" class="muted"></p>
+    <div class="row">
+      <button id="dl" class="btn primary">Download JSON</button>
+      <button id="copyLog" class="btn">Copy JSON</button>
+      <button id="clearLog" class="btn danger">Clear all data</button>
+      <button id="closeData" class="btn">Close</button>
+    </div>
+    <pre id="logPreview" class="preview"></pre>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
