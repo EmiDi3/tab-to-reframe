@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span>Study</div>
+  <nav id="topnav">
+    <a href="index.html">Tab to Reframe</a>
+    <a href="results.html">Results</a>
+  </nav>
+</header>
+<div id="root" class="wrap"></div>
+<script src="core.js"></script>
+<script>
+(() => {
+  const root = document.getElementById("root");
+  const el = (tag, attrs = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+    }
+    for (const k of kids) if (k !== null && k !== undefined && k !== false) e.append(k.nodeType ? k : document.createTextNode(k));
+    return e;
+  };
+  const ORDERS = [["plain", "tab", "always"], ["tab", "always", "plain"], ["always", "plain", "tab"]];
+  const SCEN = ["personal", "work", "dilemma"];
+  const DESC = { plain: "Plain chat", tab: "Grey suggestions you could accept with Tab", always: "Messages rewritten automatically" };
+
+  function exportStudy(S) {
+    const events = store.get("log", []).filter(e => e.study === S.id);
+    const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), study: S, events }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `study-${S.pid || "anon"}-${S.id}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  if (new URLSearchParams(location.search).get("step") === "end") return renderEnd();
+  renderSetup();
+
+  // ---------- Setup (researcher) ----------
+  function renderSetup() {
+    const pid = el("input", { type: "text", placeholder: "e.g. P01", value: "" });
+    const order = el("select", {}, ...ORDERS.map((o, i) => el("option", { value: String(i) }, o.map(c => CONDITIONS[c].label).join(" → "))));
+    const mins = el("input", { type: "number", min: "1", max: "15", step: "0.5", value: "2" });
+    const keyOk = !!cfg.apiKey;
+    const begin = el("button", { class: "btn primary big", onclick: () => {
+      if (!cfg.apiKey) { alert("Add an API key first (Tab to Reframe page → Settings)."); return; }
+      const o = ORDERS[Number(order.value)];
+      const S = { id: Date.now().toString(36), pid: pid.value.trim() || "anon", order: o, scenarios: SCEN.slice(), minutes: Number(mins.value) || 2,
+        answers: [], own: [], chatModel: cfg.chatModel, judge: judgeName(), mode: cfg.mode, startedAt: new Date().toISOString() };
+      store.set("study", S);
+      location.href = `${CONDITIONS[o[0]].page}?study=1&r=0`;
+    } }, "Begin study");
+    root.append(
+      el("section", { class: "card" },
+        el("p", { class: "eyebrow" }, "Researcher setup"),
+        el("h2", {}, "Sample study: three ways to chat"),
+        el("p", {}, "The participant does three rounds, one per condition. Each round: read a scenario card, press Start, chat with the AI for a few minutes until they know what they'd do, then answer a short questionnaire."),
+        el("label", {}, "Participant ID", pid),
+        el("label", {}, "Condition order", order, el("small", {}, "Rotate these across participants. Scenarios stay in round order: friend, work project, friend's paper.")),
+        el("label", {}, "Minutes per round", mins),
+        el("p", { class: keyOk ? "muted small" : "small" }, keyOk ? `API key set · chat ${cfg.chatModel} · judge ${judgeName()} · rewrite mode ${cfg.mode}` : "No API key in this browser yet. Set it on the Tab to Reframe page (Settings), then come back."),
+        el("div", { class: "row" }, begin)),
+      el("section", { class: "card" },
+        el("p", { class: "eyebrow" }, "Scenarios"),
+        ...SCEN.map((k, i) => el("div", {}, el("p", {}, el("b", {}, `Round ${i + 1}: ${SCENARIOS[k].title}`)), ...SCENARIOS[k].text.map(t => el("p", { class: "small" }, t)), el("p", { class: "muted small" }, SCENARIOS[k].source)))),
+      el("p", { class: "muted small" }, "Everything is stored only in this browser. Export the JSON at the end, then clear the data before the next participant (Tab to Reframe page → Data).")
+    );
+  }
+
+  // ---------- End (participant) ----------
+  function renderEnd() {
+    const S = store.get("study", null);
+    if (!S) { root.append(el("p", {}, "No study in progress.")); return; }
+    const ranks = S.order.map((c, i) => {
+      const sel = el("select", { required: "" }, el("option", { value: "" }, "Rank…"), ...[1, 2, 3].map(n => el("option", { value: String(n) }, String(n))));
+      sel.dataset.cond = c;
+      return el("label", {}, `Round ${i + 1}: ${DESC[c]}`, sel);
+    });
+    const why = el("textarea", { rows: "3", required: "" });
+    const form = el("form", { class: "card" },
+      el("p", { class: "eyebrow" }, "Last question"),
+      el("h2", {}, "Which version would you most want to use?"),
+      el("p", { class: "muted small" }, "Rank them: 1 = most, 3 = least."),
+      ...ranks,
+      el("label", {}, "Why? One line is fine.", why),
+      el("div", { class: "row" }, el("button", { class: "btn primary big", type: "submit" }, "Finish")));
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const rank = {}; for (const s of form.querySelectorAll("select")) rank[s.dataset.cond] = Number(s.value);
+      if (new Set(Object.values(rank)).size !== 3) { alert("Give each version a different rank."); return; }
+      S.final = { rank, why: why.value.trim(), at: new Date().toISOString() }; store.set("study", S);
+      const log = store.get("log", []);
+      log.push({ session: "study", pid: S.pid, study: S.id, t: new Date().toISOString(), type: "final", ...S.final }); store.set("log", log);
+      root.textContent = "";
+      root.append(el("section", { class: "card" },
+        el("h2", {}, "Thank you!"),
+        el("p", {}, "That's the end of the study."),
+        el("p", { class: "eyebrow" }, "For the researcher"),
+        el("div", { class: "row" },
+          el("button", { class: "btn primary", onclick: () => exportStudy(S) }, "Download study JSON"),
+          el("a", { class: "btn", href: "results.html?latest=1" }, "Open results"))));
+    });
+    if (S.final) form.querySelector("textarea").value = S.final.why;
+    root.append(form);
+  }
+})();
+</script>
+</body>
+</html>

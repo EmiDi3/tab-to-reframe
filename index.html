@@ -8,11 +8,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-cond="tab">
 <header class="top">
   <div class="brand"><span class="dot"></span>Tab to Reframe</div>
   <nav>
     <a href="roles.html">The roles</a>
+    <a href="study.html">Study</a>
     <button id="newChat" class="link">New chat</button>
     <button id="openData" class="link">Data</button>
     <button id="openSettings" class="link">Settings</button>
@@ -22,7 +23,7 @@
 <main id="chat" class="chat" aria-live="polite">
   <div id="empty" class="empty">
     <h1>Ask Claude anything.</h1>
-    <p>If a message hands a decision to Claude, a suggested reframe appears in grey. Press <kbd>Tab</kbd> to use it, <kbd>Esc</kbd> to keep yours, or just keep typing.</p>
+    <p></p>
   </div>
 </main>
 
@@ -82,6 +83,8 @@
 </dialog>
 
 <div id="toast" class="toast" hidden></div>
+<script src="core.js"></script>
 <script src="app.js"></script>
+<script src="study.js"></script>
 </body>
 </html>

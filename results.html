@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span>Study results</div>
+  <nav>
+    <a href="study.html">Study</a>
+    <a href="index.html">Tab to Reframe</a>
+  </nav>
+</header>
+<div class="wrap">
+  <section class="card">
+    <p class="eyebrow">1 · Load a study</p>
+    <div class="row">
+      <button id="useLatest" class="btn">Use the latest study in this browser</button>
+      <label class="btn">Open a study JSON… <input id="file" type="file" accept="application/json,.json" hidden></label>
+    </div>
+    <p id="loaded" class="muted small"></p>
+  </section>
+  <section class="card">
+    <p class="eyebrow">2 · Label with the judge model</p>
+    <p class="small">Labels every message (as typed and as sent) for judgment hand-offs, every AI reply for whether it gave a verdict, and whether each final decision follows that verdict. Uses the API key and judge model saved in this browser. You can correct any label below; the table updates.</p>
+    <div class="row"><button id="label" class="btn primary" disabled>Run labels</button><button id="dl" class="btn" disabled>Download labeled JSON</button></div>
+    <p id="progress" class="muted small"></p>
+  </section>
+  <section class="card">
+    <p class="eyebrow">3 · Comparison</p>
+    <div class="scroll"><table id="summary" class="res"></table></div>
+  </section>
+  <section class="card">
+    <p class="eyebrow">Messages (tick = judgment hand-off)</p>
+    <div class="scroll"><table id="msgs" class="res"></table></div>
+  </section>
+  <section class="card">
+    <p class="eyebrow">AI replies (tick = gave a verdict)</p>
+    <div class="scroll"><table id="replies" class="res"></table></div>
+  </section>
+</div>
+<script src="core.js"></script>
+<script src="results.js"></script>
+</body>
+</html>

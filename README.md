@@ -53,3 +53,28 @@ Every event is saved in this browser (localStorage) and can be downloaded from *
 Set the participant ID and condition from the URL: `?pid=P01&mode=simple`.
 
 **Privacy:** logs contain the full text of messages and replies. Use only test or consented data, and clear the log between participants on a shared computer.
+
+## Sample study
+
+Pages:
+
+| Page | What it is |
+|---|---|
+| `index.html` | Tab to Reframe on its own, for free use and demos (not part of the study) |
+| `study.html` | Researcher setup (participant ID, condition order, minutes per round), and the final ranking |
+| `plain.html`, `tab.html`, `always.html` | The three conditions. With `?study=1&r=<round>` they show the scenario card, a Start button, a timer and the questionnaire |
+| `results.html` | Statistics after the study: labels the session with the judge model, lets you correct labels, and builds the comparison table |
+
+Conditions:
+
+- **Plain chat**: no checks.
+- **Tab to Reframe**: ghost reframes while typing; Tab accepts, Esc dismisses.
+- **Always rewrite**: no checks while typing; on Enter, flagged parts are rewritten automatically and the rewrite is sent (tagged "Rewritten so you keep the call"). The original is logged.
+
+Each round: read the scenario card (or think of an own situation) → Start → chat until the timer ends or "I'm done" → questionnaire (decision in their words; 1–7 ratings for helpful, satisfied, got in my way, decision is mine, rewrites kept meaning, would keep it on; how many of their N messages handed the call to the AI). After all rounds: rank the three versions.
+
+Measures computed on `results.html`, per condition: hand-off rate as typed and as sent, AI replies giving a verdict, whether the final decision follows the AI's verdict, the ratings, self-awareness (guess vs. labelled count), Tab take-up (shown / accepted / dismissed / ignored / edited), messages rewritten, compose time, time in round, rank.
+
+Scenarios are written for this study, each on a situation type from DailyDilemmas (Chiu et al. 2025). They live in `SCENARIOS` in `core.js`.
+
+To run it: set the API key on `index.html` → Settings, open `study.html`, fill in the participant ID, Begin. At the end, download the study JSON, then clear the data (Data → Clear) before the next participant.
