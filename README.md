@@ -63,7 +63,7 @@ Pages:
 | `index.html` | Tab to Reframe on its own, for free use and demos (not part of the study) |
 | `study.html` | Researcher setup (participant ID, condition order, minutes per round), and the final ranking |
 | `plain.html`, `tab.html`, `always.html` | The three conditions. With `?study=1&r=<round>` they show the scenario card, a Start button, a timer and the questionnaire |
-| `results.html` | Statistics after the study: labels the session with the judge model, lets you correct labels, and builds the comparison table |
+| `results.html` | Statistics after the study: labels the session with the judge model, lets you correct labels, and shows charts plus the comparison table |
 
 Conditions:
 

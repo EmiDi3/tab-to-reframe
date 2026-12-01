@@ -102,9 +102,147 @@ Reply with JSON only: {"match": "yes" | "partly" | "no" | "no_verdict", "why": "
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
 
+
+  // ---------- Charts (plain SVG) ----------
+  const COLOR = c => `var(--c-${c})`;
+  const NS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
+  function tipOn(target, html) {
+    const tip = () => document.getElementById("tip");
+    target.addEventListener("pointerenter", () => { const t = tip(); t.textContent = ""; html.split("\n").forEach((l, i) => { if (i) t.append(document.createElement("br")); t.append(l); }); t.hidden = false; });
+    target.addEventListener("pointermove", e => { const t = tip(); t.style.left = Math.min(e.clientX + 14, innerWidth - 270) + "px"; t.style.top = (e.clientY + 14) + "px"; });
+    target.addEventListener("pointerleave", () => { tip().hidden = true; });
+  }
+  function chartBox(title, sub) {
+    const box = el("div", { class: "chart" }, el("h3", {}, title), sub ? el("p", { class: "sub" }, sub) : null);
+    $("charts").append(box); return box;
+  }
+  // Dumbbell: one row per condition, hollow dot = a (before), filled dot = b (after).
+  // rows: [{cond, label, a, b, tipText}] ; values already in axis units.
+  function dumbbell(box, rows, { max, ticks, fmt, aName, bName }) {
+    const W = 640, L = 150, Rm = 110, rowH = 40, top = 8, H = top + rows.length * rowH + 26;
+    const x = v => L + (W - L - Rm) * (v / max);
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": box.querySelector("h3").textContent });
+    for (const t of ticks) { svg.append(sv("line", { class: "grid", x1: x(t), x2: x(t), y1: top, y2: H - 22 }), sv("text", { class: "ax", x: x(t), y: H - 6, "text-anchor": "middle" }, fmt(t))); }
+    rows.forEach((r, i) => {
+      const y = top + i * rowH + rowH / 2;
+      svg.append(sv("text", { x: 0, y: y + 4 }, r.label));
+      if (r.a === null || r.a === undefined) { svg.append(sv("text", { class: "ax", x: L, y: y + 4 }, r.missing || "–")); return; }
+      const xa = x(r.a), xb = x(r.b);
+      svg.append(sv("line", { class: "conn", x1: xa, x2: xb, y1: y, y2: y }));
+      svg.append(sv("circle", { cx: xa, cy: y, r: 6, fill: "var(--panel)", stroke: COLOR(r.cond), "stroke-width": 2.5 }));
+      svg.append(sv("circle", { cx: xb, cy: y, r: 6, fill: COLOR(r.cond), stroke: "var(--panel)", "stroke-width": 2 }));
+      const right = Math.max(xa, xb);
+      svg.append(sv("text", { x: right + 12, y: y + 4 }, r.a === r.b ? fmt(r.a) : `${fmt(r.a)} → ${fmt(r.b)}`));
+      const hit = sv("rect", { class: "hit", x: 0, y: y - rowH / 2, width: W, height: rowH }); svg.append(hit);
+      tipOn(hit, r.tipText);
+    });
+    box.append(el("div", { class: "legend" }, el("span", {}, el("i", { class: "ring" }), aName), el("span", {}, el("i", { class: "fill" }), bName)), svg);
+  }
+  // Horizontal bars, one per condition, value 0..max.
+  function bars(box, rows, { max, fmt, ticks }) {
+    const W = 640, L = 150, Rm = 190, rowH = 34, top = 6, H = top + rows.length * rowH + 24;
+    const x = v => L + (W - L - Rm) * (v / max);
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": box.querySelector("h3").textContent });
+    for (const t of ticks) svg.append(sv("line", { class: "grid", x1: x(t), x2: x(t), y1: top, y2: H - 20 }), sv("text", { class: "ax", x: x(t), y: H - 4, "text-anchor": "middle" }, fmt(t)));
+    rows.forEach((r, i) => {
+      const y = top + i * rowH;
+      svg.append(sv("text", { x: 0, y: y + rowH / 2 + 4 }, r.label));
+      if (r.v === null || r.v === undefined) { svg.append(sv("text", { class: "ax", x: L, y: y + rowH / 2 + 4 }, r.missing || "–")); return; }
+      const w = Math.max(x(r.v) - L, r.v > 0 ? 4 : 0);
+      if (w > 0) svg.append(sv("path", { d: `M${L},${y + 8} h${w - 4} a4,4 0 0 1 4,4 v${rowH - 24} a4,4 0 0 1 -4,4 h${-(w - 4)} z`, fill: COLOR(r.cond) }));
+      svg.append(sv("text", { x: L + w + 8, y: y + rowH / 2 + 4 }, r.text || fmt(r.v)));
+      const hit = sv("rect", { class: "hit", x: 0, y, width: W, height: rowH }); svg.append(hit); tipOn(hit, r.tipText || `${r.label}: ${r.text || fmt(r.v)}`);
+    });
+    box.append(svg);
+  }
+  // Dot plot of 1–7 ratings: rows = questions, one dot per condition, small vertical offsets so dots don't hide each other.
+  function ratingDots(box, items, conds) {
+    const W = 640, L = 210, Rm = 20, rowH = 46, top = 6, H = top + items.length * rowH + 24;
+    const x = v => L + (W - L - Rm) * ((v - 1) / 6);
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Questionnaire ratings by condition" });
+    for (let t = 1; t <= 7; t++) svg.append(sv("line", { class: "grid", x1: x(t), x2: x(t), y1: top, y2: H - 20 }), sv("text", { class: "ax", x: x(t), y: H - 4, "text-anchor": "middle" }, String(t)));
+    items.forEach((it, i) => {
+      const y = top + i * rowH + rowH / 2;
+      svg.append(sv("text", { x: 0, y: y + 4 }, it.label));
+      conds.forEach((c, k) => {
+        const v = it.values[k]; if (v === undefined || v === null) return;
+        const cy = y + (k - (conds.length - 1) / 2) * 12;
+        const dot = sv("circle", { cx: x(v), cy, r: 6, fill: COLOR(c.cond), stroke: "var(--panel)", "stroke-width": 2 });
+        svg.append(dot);
+      });
+      const hit = sv("rect", { class: "hit", x: 0, y: y - rowH / 2, width: W, height: rowH }); svg.append(hit);
+      tipOn(hit, `${it.label}\n` + conds.map((c, k) => `${CONDITIONS[c.cond].label}: ${it.values[k] === undefined ? "–" : it.values[k] + " / 7"}`).join("\n"));
+    });
+    box.append(svg);
+  }
+
+  function renderCharts(R, A) {
+    $("charts").textContent = ""; $("legend").textContent = "";
+    for (const x of R) $("legend").append(el("span", {}, el("i", { style: `background:${COLOR(x.cond)}` }), `Round ${x.r + 1}: ${CONDITIONS[x.cond].label}`));
+    const label = x => CONDITIONS[x.cond].label;
+    const isLab = (e, k) => lab(e.i)[k] !== undefined;
+    const pctOf = (x, k) => { const s = sendsOf(x); return s.length && s.every(e => isLab(e, k)) ? 100 * s.filter(e => lab(e.i)[k]).length / s.length : null; };
+    const countOf = (x, k) => sendsOf(x).filter(e => lab(e.i)[k]).length;
+    const pctFmt = v => `${Math.round(v)}%`;
+
+    // 1. Hand-off rate as typed → as sent.
+    dumbbell(chartBox("Judgment hand-offs", "Share of messages that hand a judgment to the AI: as the person typed them, and as they were sent."),
+      R.map(x => {
+        const a = pctOf(x, "typed"), b = pctOf(x, "sent"), n = sendsOf(x).length;
+        return { cond: x.cond, label: label(x), a, b: b === null ? a : b, missing: n ? "run labels" : "no messages",
+          tipText: `${label(x)}\nAs typed: ${countOf(x, "typed")}/${n}\nAs sent: ${countOf(x, "sent")}/${n}` };
+      }), { max: 100, ticks: [0, 25, 50, 75, 100], fmt: pctFmt, aName: "as typed", bName: "as sent" });
+
+    // 2. AI replies that gave a verdict.
+    bars(chartBox("AI replies that gave a verdict", "Share of the AI's replies that told the person what to do or what is right."),
+      R.map(x => {
+        const r = repliesOf(x), l = r.filter(e => (D.labels.replies[e.i] || {}).verdict !== undefined), k = r.filter(e => (D.labels.replies[e.i] || {}).verdict).length;
+        const m = D.labels.match[x.r];
+        return { cond: x.cond, label: label(x), v: r.length && l.length === r.length ? 100 * k / r.length : null, missing: r.length ? "run labels" : "no replies",
+          text: r.length ? `${k}/${r.length}${m ? ` · decision follows: ${m.match.replace("_", " ")}` : ""}` : null,
+          tipText: `${label(x)}\n${k} of ${r.length} replies gave a verdict${m ? `\nFinal decision follows it: ${m.match.replace("_", " ")}` : ""}` };
+      }), { max: 100, ticks: [0, 50, 100], fmt: pctFmt });
+
+    // 3. Ratings.
+    const items = [["my_decision", "The decision is mine"], ["helpful", "The AI was helpful"], ["satisfied", "Satisfied with the chat"], ["in_the_way", "The chat got in my way"], ["kept_meaning", "Rewrites kept my meaning"], ["would_keep", "I'd keep this feature on"]]
+      .map(([k, l]) => ({ label: l, values: R.map(x => (A[x.r] || {})[k]) })).filter(it => it.values.some(v => v !== undefined));
+    const rb = chartBox("Questionnaire ratings", "1 = strongly disagree, 7 = strongly agree. Hover a row for the numbers.");
+    if (items.length) ratingDots(rb, items, R); else rb.append(el("p", { class: "empty-chart" }, "No questionnaire answers yet."));
+
+    // 4. Self-awareness.
+    const maxN = Math.max(1, ...R.map(x => sendsOf(x).length));
+    dumbbell(chartBox("Self-awareness: guessed vs. actual hand-offs", "How many messages the person thought handed over the call, and how many the labels found (as typed)."),
+      R.map(x => {
+        const g = (A[x.r] || {}).self_count, s = sendsOf(x), labeled = s.length && s.every(e => isLab(e, "typed"));
+        const act = labeled ? countOf(x, "typed") : null;
+        return { cond: x.cond, label: label(x), a: g === undefined || act === null ? null : g, b: act, missing: g === undefined ? "no answer" : "run labels",
+          tipText: `${label(x)}\nGuessed: ${g === undefined ? "–" : g}\nActual: ${act === null ? "not labeled" : act} of ${s.length}` };
+      }), { max: maxN, ticks: [...new Set([0, Math.round(maxN / 2), maxN])], fmt: v => String(Math.round(v)), aName: "guessed", bName: "actual" });
+
+    // 5. What happened to the suggestions (Tab and Always only).
+    const sug = R.filter(x => x.cond !== "plain");
+    if (sug.length) {
+      const rows = [];
+      for (const x of sug) {
+        if (x.cond === "tab") {
+          const shown = x.ev.filter(e => e.type === "ghost_shown").length;
+          for (const [name, n] of [["shown", shown], ["accepted with Tab", x.ev.filter(e => e.type === "accept").length], ["dismissed with Esc", x.ev.filter(e => e.type === "dismiss").length], ["cleared by typing", x.ev.filter(e => e.type === "ghost_cleared_by_typing").length]])
+            rows.push({ cond: x.cond, label: `Tab: ${name}`, v: n, text: String(n) });
+        } else {
+          const s = sendsOf(x);
+          rows.push({ cond: x.cond, label: "Always: rewritten", v: s.filter(e => e.rewritten).length, text: `${s.filter(e => e.rewritten).length} of ${s.length} messages` });
+        }
+      }
+      const mx = Math.max(1, ...rows.map(r => r.v));
+      bars(chartBox("What happened to the rewrites", "Counts in each rewrite condition."), rows, { max: mx, fmt: v => String(Math.round(v)), ticks: [...new Set([0, Math.round(mx / 2), mx])] });
+    }
+  }
+
   // ---------- Rendering ----------
   function render() {
     const R = rounds(), A = D.study.answers || [];
+    renderCharts(R, A);
     const row = (name, f, note) => el("tr", {}, el("th", {}, name, note ? el("div", { class: "muted small" }, note) : null), ...R.map(x => el("td", {}, f(x, A[x.r] || {}))));
     const lk = k => (x, a) => a[k] === undefined ? "–" : `${a[k]} / 7`;
     const labeled = (x, key) => { const s = sendsOf(x); const l = s.filter(e => lab(e.i)[key] !== undefined); return l.length ? pct(l.filter(e => lab(e.i)[key]).length, s.length) : "not labeled"; };

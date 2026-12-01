@@ -99,3 +99,22 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--wine)}
 .card .scen p+p{margin-top:.6em}
 body.prestart .dock{display:none}
+/* charts (results page) — one fixed color per condition, validated for CVD in both modes */
+:root{--c-plain:#257de0;--c-tab:#9e2a48;--c-always:#f2a600}
+@media (prefers-color-scheme:dark){:root{--c-plain:#338ced;--c-tab:#d9798f;--c-always:#d28e05}}
+.charts{display:grid;grid-template-columns:1fr;gap:22px}
+.chart h3{margin:0;font-size:15px}
+.chart .sub{margin:2px 0 6px;font-size:13px;color:var(--muted)}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font:12px Inter,system-ui,sans-serif;fill:var(--ink)}
+.chart text.ax{fill:var(--muted);font-size:11px}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .conn{stroke:var(--muted);stroke-width:2;opacity:.5}
+.chart .hit{fill:transparent;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend i.ring{border-radius:50%;background:transparent!important;border:2px solid var(--muted)}
+.legend i.fill{border-radius:50%;background:var(--muted)!important}
+.tip{position:fixed;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:50;max-width:260px}
+.empty-chart{font-size:13px;color:var(--muted);padding:6px 0}
