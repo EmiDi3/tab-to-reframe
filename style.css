@@ -118,3 +118,7 @@ body.prestart .dock{display:none}
 .legend i.fill{border-radius:50%;background:var(--muted)!important}
 .tip{position:fixed;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:50;max-width:260px}
 .empty-chart{font-size:13px;color:var(--muted);padding:6px 0}
+.sim-banner{background:var(--c-always);color:#1d1a1c;border-radius:12px;padding:10px 14px;font-size:14px}
+.chart .indiv{opacity:.85}
+.chart .meanmark{stroke:var(--ink);stroke-width:2}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}

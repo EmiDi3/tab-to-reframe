@@ -78,3 +78,9 @@ Measures computed on `results.html`, per condition: hand-off rate as typed and a
 Scenarios are written for this study, each on a situation type from DailyDilemmas (Chiu et al. 2025). They live in `SCENARIOS` in `core.js`.
 
 To run it: set the API key on `index.html` → Settings, open `study.html`, fill in the participant ID, Begin. At the end, download the study JSON, then clear the data (Data → Clear) before the next participant.
+
+### Results with several participants
+
+Open several study JSON files at once (or a combined `{ "studies": [...] }` file) and the results page switches to a group view: averages per condition, a per-person strip chart, the Tab suggestion funnel, and paired comparisons (mean difference with a 95% t confidence interval and an exact Wilcoxon signed-rank p-value).
+
+`demo/simulated-10.json` holds **10 simulated participants** (SIM01–SIM10), generated to show how the statistics page works; they're loaded by "Load demo data". They are not real results. Every study in it is marked `"simulated": true`, and the page shows a banner whenever simulated data is loaded.
